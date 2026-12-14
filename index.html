@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dugout — Invite-Only Football Team Management</title>
+  <meta name="description" content="Dugout is the premium, invite-only football team management app for club admins, coaches, and players. Fixtures, squad management, match planning — all in one place." />
+  <meta property="og:title" content="Dugout — Invite-Only Football Team Management" />
+  <meta property="og:description" content="The premium football club management app. By invite only." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://via.placeholder.com/1200x630/080808/22c55e?text=Dugout" />
+  <meta property="og:url" content="https://dugout.app" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚽</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,400;0,600;0,700;0,800;0,900;1,700&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --black:    #080808;
+      --black-2:  #0f0f0f;
+      --black-3:  #161616;
+      --black-4:  #1e1e1e;
+      --green:    #22c55e;
+      --green-lo: #16a34a;
+      --green-glow: rgba(34,197,94,0.15);
+      --green-faint: rgba(34,197,94,0.06);
+      --white:    #f0f0f0;
+      --grey:     #6b7280;
+      --grey-lt:  #9ca3af;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .reveal { opacity: 1 !important; transform: none !important; }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: 'Barlow', sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* grain */
+    body::after {
+      content: '';
+      position: fixed; inset: 0;
+      pointer-events: none; z-index: 999;
+      opacity: 0.025;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    .font-display { font-family: 'Barlow Condensed', sans-serif; }
+
+    .grad-green {
+      background: linear-gradient(120deg, #22c55e 0%, #86efac 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* ── Buttons ── */
+    .btn-p {
+      display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+      background: var(--green); color: #080808;
+      font-family: 'Barlow Condensed', sans-serif; font-weight: 800;
+      font-size: .95rem; letter-spacing: .08em; text-transform: uppercase;
+      padding: .85rem 2rem; border-radius: 3px; border: none; cursor: pointer;
+      text-decoration: none; transition: all .2s ease;
+    }
+    .btn-p:hover { background: var(--green-lo); transform: translateY(-1px); box-shadow: 0 8px 30px rgba(34,197,94,.3); }
+    .btn-p:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+
+    .btn-o {
+      display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+      background: transparent; color: var(--grey-lt);
+      font-family: 'Barlow Condensed', sans-serif; font-weight: 700;
+      font-size: .95rem; letter-spacing: .08em; text-transform: uppercase;
+      padding: .85rem 2rem; border-radius: 3px; border: 1px solid #252525; cursor: pointer;
+      text-decoration: none; transition: all .2s ease;
+    }
+    .btn-o:hover { border-color: var(--green); color: var(--green); transform: translateY(-1px); }
+    .btn-o:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+
+    /* ── Nav ── */
+    #nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      border-bottom: 1px solid transparent;
+      transition: background .3s, border-color .3s;
+    }
+    #nav.on { background: rgba(8,8,8,.93); backdrop-filter: blur(14px); border-color: #181818; }
+    .nav-inner { max-width: 1100px; margin: 0 auto; padding: 1.1rem 1.5rem; display: flex; align-items: center; justify-content: space-between; }
+    .nav-logo { display: flex; align-items: center; gap: .6rem; text-decoration: none; }
+    .logo-box { width: 30px; height: 30px; background: var(--green); border-radius: 3px; display: flex; align-items: center; justify-content: center; font-family: 'Barlow Condensed', sans-serif; font-weight: 900; font-size: 1rem; color: #080808; }
+    .logo-text { font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 1.25rem; color: var(--white); letter-spacing: .05em; text-transform: uppercase; }
+    .nav-links { display: none; align-items: center; gap: 2.5rem; }
+    @media(min-width:768px){ .nav-links { display: flex; } }
+    .nav-links a { color: var(--grey); font-family: 'Barlow Condensed', sans-serif; font-weight: 600; font-size: .82rem; letter-spacing: .12em; text-transform: uppercase; text-decoration: none; transition: color .2s; }
+    .nav-links a:hover { color: var(--white); }
+    .nav-links a:focus-visible { outline: 2px solid var(--green); border-radius: 2px; }
+
+    /* ── Divider ── */
+    .divider { height: 1px; background: linear-gradient(90deg, transparent, #1c1c1c 20%, #1c1c1c 80%, transparent); }
+
+    /* ── Section label ── */
+    .slabel {
+      display: flex; align-items: center; gap: .6rem; margin-bottom: 1.25rem;
+      font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: .72rem; letter-spacing: .18em; text-transform: uppercase; color: var(--green);
+    }
+    .slabel::before { content: ''; display: block; width: 22px; height: 2px; background: var(--green); border-radius: 1px; flex-shrink: 0; }
+
+    /* ── Tag ── */
+    .tag {
+      display: inline-flex; align-items: center; gap: .45rem;
+      border: 1px solid rgba(34,197,94,.28); color: var(--green);
+      font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase;
+      padding: .28rem .8rem; border-radius: 2px; background: var(--green-faint);
+    }
+    .tag .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--green); animation: blink 2s ease-in-out infinite; }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+    /* ── Hero ── */
+    #hero { position: relative; min-height: 100vh; display: flex; align-items: center; padding: 7rem 1.5rem 5rem; overflow: hidden; }
+    .hero-inner { max-width: 1100px; margin: 0 auto; width: 100%; position: relative; z-index: 1; }
+    .hero-h1 { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; font-size: clamp(3.5rem,9vw,8.5rem); line-height: .9; letter-spacing: -.01em; text-transform: uppercase; margin-bottom: 1.5rem; }
+    .hero-ghost { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; font-size: clamp(8rem,22vw,22rem); line-height: .85; color: transparent; -webkit-text-stroke: 1px rgba(34,197,94,.05); position: absolute; right: -1rem; top: 50%; transform: translateY(-50%); pointer-events: none; user-select: none; letter-spacing: -.04em; }
+    .hero-stats { display: flex; flex-wrap: wrap; gap: 2.5rem; padding-top: 2.5rem; border-top: 1px solid #1a1a1a; }
+    .stat-val { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; font-size: 2rem; color: var(--green); line-height: 1; }
+    .stat-lbl { font-family: 'Barlow Condensed', sans-serif; font-weight: 600; font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; color: var(--grey); margin-top: .2rem; }
+    .glow { position: absolute; border-radius: 50%; filter: blur(100px); pointer-events: none; }
+
+    /* ── Features ── */
+    #features { padding: 6rem 1.5rem; position: relative; overflow: hidden; }
+    .f-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px,1fr)); gap: 1px; background: #1a1a1a; border: 1px solid #1a1a1a; border-radius: 6px; overflow: hidden; }
+    .f-card { background: var(--black-2); padding: 2rem; position: relative; transition: background .25s; }
+    .f-card::after { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--green); transform: scaleX(0); transform-origin: left; transition: transform .3s ease; }
+    .f-card:hover { background: var(--black-3); }
+    .f-card:hover::after { transform: scaleX(1); }
+    .f-icon { width: 42px; height: 42px; border: 1px solid rgba(34,197,94,.2); border-radius: 3px; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; margin-bottom: 1.1rem; background: var(--green-faint); }
+    .f-title { font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 1.2rem; text-transform: uppercase; letter-spacing: .03em; color: var(--white); margin-bottom: .5rem; }
+    .f-body { color: var(--grey-lt); font-size: .88rem; line-height: 1.7; font-weight: 300; }
+
+    /* ── How it works ── */
+    #how { padding: 6rem 1.5rem; background: var(--black-2); }
+    .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px,1fr)); }
+    .step { padding: 2.5rem 2rem; border: 1px solid #1c1c1c; position: relative; }
+    .step:not(:last-child) { border-right: none; }
+    .step-num { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; font-size: 4.5rem; line-height: 1; color: transparent; -webkit-text-stroke: 1px rgba(34,197,94,.18); display: block; margin-bottom: .25rem; }
+    .step-title { font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 1.4rem; text-transform: uppercase; letter-spacing: .02em; color: var(--white); margin-bottom: .7rem; }
+    .step-body { color: var(--grey-lt); font-size: .88rem; line-height: 1.75; font-weight: 300; }
+    .step-accent { position: absolute; top: 2.5rem; right: -1px; width: 1px; height: 60%; background: linear-gradient(180deg, var(--green), transparent); }
+
+    /* ── Trust ── */
+    #trust { padding: 6rem 1.5rem; position: relative; overflow: hidden; }
+    .t-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px,1fr)); gap: 1px; background: #1a1a1a; border: 1px solid #1a1a1a; border-radius: 6px; overflow: hidden; }
+    .t-card { background: var(--black-2); padding: 2rem; transition: background .25s; }
+    .t-card:hover { background: var(--black-3); }
+    .t-icon { font-size: 1.8rem; margin-bottom: 1rem; }
+    .t-title { font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 1.15rem; text-transform: uppercase; letter-spacing: .03em; color: var(--white); margin-bottom: .5rem; }
+    .t-body { color: var(--grey-lt); font-size: .88rem; line-height: 1.7; font-weight: 300; }
+
+    /* ── Request ── */
+    #request { padding: 6rem 1.5rem; background: var(--black-2); position: relative; overflow: hidden; }
+    .field {
+      width: 100%; background: #0d0d0d; border: 1px solid #222; border-radius: 3px;
+      padding: .85rem 1rem; color: var(--white); font-family: 'Barlow', sans-serif; font-size: .9rem;
+      transition: border-color .2s, box-shadow .2s; outline: none;
+    }
+    .field::placeholder { color: #303030; }
+    .field:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(34,197,94,.07); }
+    select.field { appearance: none; cursor: pointer; }
+    select.field option { background: #0d0d0d; }
+    .flabel { display: block; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: var(--grey-lt); margin-bottom: .4rem; }
+
+    /* ── FAQ ── */
+    #faq { padding: 6rem 1.5rem; }
+    .faq-item { border-bottom: 1px solid #1c1c1c; }
+    .faq-btn {
+      width: 100%; display: flex; align-items: center; justify-content: space-between;
+      padding: 1.3rem 0; background: none; border: none; cursor: pointer; text-align: left;
+      color: var(--white); font-family: 'Barlow Condensed', sans-serif; font-weight: 700;
+      font-size: 1.1rem; letter-spacing: .02em; gap: 1rem;
+    }
+    .faq-btn:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; border-radius: 2px; }
+    .faq-plus { flex-shrink: 0; color: var(--green); font-size: 1.3rem; font-weight: 300; line-height: 1; transition: transform .3s ease; }
+    .faq-btn[aria-expanded="true"] .faq-plus { transform: rotate(45deg); }
+    .faq-body { overflow: hidden; max-height: 0; transition: max-height .35s ease; }
+    .faq-body.open { max-height: 250px; }
+    .faq-body p { padding-bottom: 1.25rem; color: var(--grey-lt); line-height: 1.75; font-size: .9rem; font-weight: 300; }
+
+    /* ── Reveal ── */
+    .reveal { opacity: 0; transform: translateY(22px); transition: opacity .65s ease, transform .65s ease; }
+    .reveal.vis { opacity: 1; transform: translateY(0); }
+    .d1 { transition-delay: .1s; }
+    .d2 { transition-delay: .2s; }
+    .d3 { transition-delay: .3s; }
+    .d4 { transition-delay: .4s; }
+    .d5 { transition-delay: .5s; }
+
+    /* ── Footer ── */
+    footer { padding: 2.5rem 1.5rem; }
+    .foot-inner { max-width: 1100px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.5rem; }
+    footer a { color: var(--grey); font-family: 'Barlow Condensed', sans-serif; font-weight: 600; font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; text-decoration: none; transition: color .2s; }
+    footer a:hover { color: var(--green); }
+    footer a:focus-visible { outline: 2px solid var(--green); border-radius: 2px; }
+
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: #080808; }
+    ::-webkit-scrollbar-thumb { background: #222; border-radius: 3px; }
+
+    @keyframes shake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-5px)} 40%{transform:translateX(5px)} 60%{transform:translateX(-3px)} 80%{transform:translateX(3px)} }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav id="nav" role="banner" aria-label="Main navigation">
+    <div class="nav-inner">
+      <a href="#hero" class="nav-logo" aria-label="Dugout home">
+        <div class="logo-box" aria-hidden="true">D</div>
+        <span class="logo-text">Dugout</span>
+      </a>
+      <div class="nav-links" role="navigation" aria-label="Page sections">
+        <a href="#features">Features</a>
+        <a href="#how">How it works</a>
+        <a href="#faq">FAQ</a>
+      </div>
+      <a href="#request" class="btn-p" style="font-size:.8rem;padding:.6rem 1.3rem;">Request Access</a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section id="hero" aria-label="Hero">
+    <div class="glow" style="width:700px;height:500px;background:rgba(34,197,94,.06);top:-80px;left:-200px;" aria-hidden="true"></div>
+    <!-- Pitch lines -->
+    <svg style="position:absolute;inset:0;width:100%;height:100%;opacity:.022;pointer-events:none;" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <rect x="80" y="40" width="1040" height="620" fill="none" stroke="white" stroke-width="2.5"/>
+      <line x1="600" y1="40" x2="600" y2="660" stroke="white" stroke-width="1.5"/>
+      <circle cx="600" cy="350" r="100" fill="none" stroke="white" stroke-width="1.5"/>
+      <circle cx="600" cy="350" r="4" fill="white"/>
+      <rect x="80" y="215" width="175" height="270" fill="none" stroke="white" stroke-width="1.5"/>
+      <rect x="945" y="215" width="175" height="270" fill="none" stroke="white" stroke-width="1.5"/>
+      <rect x="80" y="280" width="70" height="140" fill="none" stroke="white" stroke-width="1.5"/>
+      <rect x="1050" y="280" width="70" height="140" fill="none" stroke="white" stroke-width="1.5"/>
+      <circle cx="168" cy="350" r="55" fill="none" stroke="white" stroke-width="1.5"/>
+      <circle cx="1032" cy="350" r="55" fill="none" stroke="white" stroke-width="1.5"/>
+    </svg>
+
+    <div class="hero-inner">
+      <div class="reveal" style="margin-bottom:1.5rem;">
+        <span class="tag"><span class="dot" aria-hidden="true"></span>Invite-Only Access</span>
+      </div>
+
+      <h1 class="hero-h1 reveal d1">
+        Your club.<br/>
+        <span class="grad-green">Locked down.</span><br/>
+        <span style="color:#222;-webkit-text-stroke:1px #2e2e2e;">Dialled in.</span>
+      </h1>
+
+      <p class="reveal d2" style="color:var(--grey-lt);font-size:1.1rem;font-weight:300;line-height:1.7;max-width:500px;margin-bottom:2.5rem;">
+        Dugout is the invite-only football team management app built for serious clubs. Fixtures, squad management, and match planning — in one locked-down environment.
+      </p>
+
+      <div class="reveal d3" style="display:flex;flex-wrap:wrap;gap:.75rem;margin-bottom:3.5rem;">
+        <a href="#request" class="btn-p">Request Access</a>
+        <a href="#support" class="btn-o">Contact Support</a>
+      </div>
+
+      <div class="hero-stats reveal d4">
+        <div><div class="stat-val">100%</div><div class="stat-lbl">Invite-only</div></div>
+        <div><div class="stat-val">1</div><div class="stat-lbl">Club environment</div></div>
+        <div><div class="stat-val">0</div><div class="stat-lbl">Public sign-ups</div></div>
+      </div>
+    </div>
+
+    <div class="hero-ghost" aria-hidden="true">11</div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- FEATURES -->
+  <section id="features" aria-labelledby="fh">
+    <div class="glow" style="width:500px;height:400px;background:rgba(34,197,94,.05);right:-100px;top:50%;transform:translateY(-50%);" aria-hidden="true"></div>
+    <div style="max-width:1100px;margin:0 auto;position:relative;z-index:1;">
+      <div class="reveal" style="max-width:600px;margin-bottom:3rem;">
+        <div class="slabel">Platform</div>
+        <h2 id="fh" class="font-display" style="font-weight:900;font-size:clamp(2.5rem,5vw,4.5rem);text-transform:uppercase;line-height:.92;letter-spacing:-.01em;">
+          Everything your club needs.<br/><span style="color:var(--green);">Nothing it doesn't.</span>
+        </h2>
+      </div>
+
+      <div class="f-grid reveal d1">
+        <article class="f-card">
+          <div class="f-icon" aria-hidden="true">📅</div>
+          <h3 class="f-title">Fixtures</h3>
+          <p class="f-body">Full fixture calendar in one place. League games, friendlies, cups — synced and visible to your entire squad in real time.</p>
+        </article>
+        <article class="f-card">
+          <div class="f-icon" aria-hidden="true">👥</div>
+          <h3 class="f-title">Squad Management</h3>
+          <p class="f-body">Track your playing squad with positions, availability, and contact details. Admins control who's in — no unauthorised access, ever.</p>
+        </article>
+        <article class="f-card">
+          <div class="f-icon" aria-hidden="true">📋</div>
+          <h3 class="f-title">Match Planning</h3>
+          <p class="f-body">Set formations, assign roles, and communicate the gameplan before matchday so every player shows up prepared and focused.</p>
+        </article>
+        <article class="f-card">
+          <div class="f-icon" aria-hidden="true">🔐</div>
+          <h3 class="f-title">Secure Sign-In</h3>
+          <p class="f-body">Players join with admin-issued credentials — a club code and player code. No public registration. No strangers. Just your team.</p>
+        </article>
+        <article class="f-card">
+          <div class="f-icon" aria-hidden="true">✅</div>
+          <h3 class="f-title">Availability</h3>
+          <p class="f-body">Players confirm availability with a tap. Coaches see who's in, out, or unresponsive — no chasing WhatsApp threads before a match.</p>
+        </article>
+        <article class="f-card">
+          <div class="f-icon" aria-hidden="true">🏟️</div>
+          <h3 class="f-title">Club Environment</h3>
+          <p class="f-body">One managed space for your entire club. Admins, coaches, and players each see precisely what they need — and nothing they don't.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- HOW IT WORKS -->
+  <section id="how" aria-labelledby="hwh">
+    <div style="max-width:1100px;margin:0 auto;">
+      <div style="text-align:center;margin-bottom:3.5rem;">
+        <div class="slabel reveal" style="justify-content:center;">Getting Started</div>
+        <h2 id="hwh" class="font-display reveal d1" style="font-weight:900;font-size:clamp(2.5rem,5vw,4.5rem);text-transform:uppercase;line-height:.92;letter-spacing:-.01em;">
+          Three steps.<br/><span style="color:var(--green);">Zero friction.</span>
+        </h2>
+      </div>
+      <div class="steps">
+        <article class="step reveal d1">
+          <span class="step-num" aria-hidden="true">01</span>
+          <h3 class="step-title">Admin Invites</h3>
+          <p class="step-body">Your club admin sets up Dugout and generates unique credentials for every player and coach they want to bring on board.</p>
+          <div class="step-accent" aria-hidden="true"></div>
+        </article>
+        <article class="step reveal d2">
+          <span class="step-num" aria-hidden="true">02</span>
+          <h3 class="step-title">Player Joins</h3>
+          <p class="step-body">Players download Dugout and enter their club code and personal player code. No email sign-up, no public profile — locked to your club.</p>
+          <div class="step-accent" aria-hidden="true"></div>
+        </article>
+        <article class="step reveal d3" style="border-right:1px solid #1c1c1c;">
+          <span class="step-num" aria-hidden="true">03</span>
+          <h3 class="step-title">Team Stays Synced</h3>
+          <p class="step-body">Fixture updates, availability requests — everything flows in real time. Your squad always knows what's happening, without the admin chaos.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- TRUST -->
+  <section id="trust" aria-labelledby="th">
+    <div class="glow" style="width:500px;height:400px;background:rgba(34,197,94,.05);left:-100px;bottom:-80px;" aria-hidden="true"></div>
+    <div style="max-width:1100px;margin:0 auto;position:relative;z-index:1;">
+      <div class="reveal" style="max-width:600px;margin-bottom:3rem;">
+        <div class="slabel">Privacy & Trust</div>
+        <h2 id="th" class="font-display" style="font-weight:900;font-size:clamp(2.5rem,5vw,4.5rem);text-transform:uppercase;line-height:.92;letter-spacing:-.01em;">
+          Your data stays<br/><span style="color:var(--green);">in the dressing room.</span>
+        </h2>
+      </div>
+      <div class="t-grid reveal d1">
+        <div class="t-card">
+          <div class="t-icon" aria-hidden="true">🗑️</div>
+          <h3 class="t-title">In-App Account Deletion</h3>
+          <p class="t-body">Delete your account and all data from inside the app. No emails, no waiting period. It's gone — immediately and permanently.</p>
+        </div>
+        <div class="t-card">
+          <div class="t-icon" aria-hidden="true">🔒</div>
+          <h3 class="t-title">Invite-Only Access</h3>
+          <p class="t-body">No public sign-up page. Every account is provisioned by an admin. Your club's data is never exposed to the open web or unknown parties.</p>
+        </div>
+        <div class="t-card">
+          <div class="t-icon" aria-hidden="true">📵</div>
+          <h3 class="t-title">Minimal Data Collection</h3>
+          <p class="t-body">We collect only what's needed to run your club. No ad profiles, no data selling, no third-party tracking. Just football, managed cleanly.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- REQUEST ACCESS -->
+  <section id="request" aria-labelledby="rh">
+    <div class="glow" style="width:700px;height:250px;background:rgba(34,197,94,.05);left:50%;top:50%;transform:translate(-50%,-50%);" aria-hidden="true"></div>
+    <div style="position:relative;z-index:1;max-width:620px;margin:0 auto;text-align:center;">
+      <div class="slabel reveal" style="justify-content:center;">Join the Waitlist</div>
+      <h2 id="rh" class="font-display reveal d1" style="font-weight:900;font-size:clamp(2.5rem,5vw,4.5rem);text-transform:uppercase;line-height:.92;letter-spacing:-.01em;margin-bottom:1rem;">
+        Want in?<br/><span style="color:var(--green);">Request access.</span>
+      </h2>
+      <p class="reveal d2" style="color:var(--grey-lt);font-weight:300;line-height:1.7;margin-bottom:2.5rem;">
+        Access is currently invite-only. Tell us about your club and we'll reach out when a spot opens up.
+      </p>
+      <div class="reveal d3" style="background:var(--black-3);border:1px solid #1e1e1e;border-radius:5px;padding:2rem;">
+        <div id="rform" role="form" aria-label="Request access form" style="display:flex;flex-direction:column;gap:.9rem;text-align:left;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:.9rem;">
+            <div>
+              <label class="flabel" for="rn">Your Name</label>
+              <input id="rn" type="text" placeholder="Alex Ferguson" autocomplete="name" class="field" />
+            </div>
+            <div>
+              <label class="flabel" for="rc">Club Name</label>
+              <input id="rc" type="text" placeholder="FC Riverside" autocomplete="organization" class="field" />
+            </div>
+          </div>
+          <div>
+            <label class="flabel" for="re">Email Address</label>
+            <input id="re" type="email" placeholder="alex@fcriverside.com" autocomplete="email" class="field" />
+          </div>
+          <div>
+            <label class="flabel" for="rr">Your Role</label>
+            <select id="rr" class="field">
+              <option value="" disabled selected>Select your role…</option>
+              <option value="admin">Club Admin</option>
+              <option value="coach">Coach / Manager</option>
+              <option value="player">Player</option>
+            </select>
+          </div>
+          <button type="button" onclick="handleReq()" class="btn-p" style="width:100%;font-size:1rem;padding:1rem;margin-top:.25rem;">
+            Request Access
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </button>
+          <p style="color:#282828;font-size:.75rem;text-align:center;">We'll only use your email to reach out about Dugout access. No spam, ever.</p>
+        </div>
+        <div id="rsuccess" style="display:none;padding:2rem 0;text-align:center;" role="status" aria-live="polite">
+          <div style="font-size:2.5rem;margin-bottom:.75rem;">⚽</div>
+          <p class="font-display" style="font-weight:900;font-size:1.75rem;text-transform:uppercase;color:var(--white);letter-spacing:.03em;margin-bottom:.4rem;">You're on the list.</p>
+          <p style="color:var(--grey-lt);font-weight:300;font-size:.9rem;">We'll be in touch when access opens up. Get your boots ready.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- FAQ -->
+  <section id="faq" aria-labelledby="fqh">
+    <div style="max-width:780px;margin:0 auto;">
+      <div style="margin-bottom:3rem;">
+        <div class="slabel reveal">FAQ</div>
+        <h2 id="fqh" class="font-display reveal d1" style="font-weight:900;font-size:clamp(2.5rem,5vw,4.5rem);text-transform:uppercase;line-height:.92;letter-spacing:-.01em;">
+          Questions.<br/><span style="color:var(--green);">Answered.</span>
+        </h2>
+      </div>
+
+      <div class="reveal d2">
+        <div class="faq-item">
+          <button class="faq-btn" aria-expanded="false" aria-controls="q1">How does the invite-only model work?<span class="faq-plus" aria-hidden="true">+</span></button>
+          <div id="q1" class="faq-body" role="region"><p>A club admin gains access and creates the club environment. They generate a unique club code and individual player codes. Players download the app, enter their codes, and they're in. There's no public sign-up — no one enters without admin-issued credentials.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-btn" aria-expanded="false" aria-controls="q2">Can a player join multiple clubs?<span class="faq-plus" aria-hidden="true">+</span></button>
+          <div id="q2" class="faq-body" role="region"><p>Currently, Dugout operates as a single managed club environment — each account is tied to one club. This keeps data clean and secure. Multi-club support is on our roadmap for a future release.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-btn" aria-expanded="false" aria-controls="q3">How do I delete my account?<span class="faq-plus" aria-hidden="true">+</span></button>
+          <div id="q3" class="faq-body" role="region"><p>Account deletion is built into the app. Go to your profile settings and tap "Delete Account." Your account and all associated data is permanently removed immediately — no waiting period, no emails required.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-btn" aria-expanded="false" aria-controls="q4">What data does Dugout collect?<span class="faq-plus" aria-hidden="true">+</span></button>
+          <div id="q4" class="faq-body" role="region"><p>Only the minimum needed to run the platform: your name, role, and club affiliation. No advertising profiles, no data sales, no third-party tracking tools. Full details are in the Privacy Policy linked in the footer.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-btn" aria-expanded="false" aria-controls="q5">Is Dugout on iOS and Android?<span class="faq-plus" aria-hidden="true">+</span></button>
+          <div id="q5" class="faq-body" role="region"><p>Dugout is currently available on iOS. Android support is in active development and will be announced to all waitlisted clubs before public release. Request access now and we'll keep you informed regardless of platform.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-btn" aria-expanded="false" aria-controls="q6">How do I get support?<span class="faq-plus" aria-hidden="true">+</span></button>
+          <div id="q6" class="faq-body" role="region"><p>Reach the support team via the link in the footer or email us directly. We aim to respond within one business day. For urgent issues affecting a whole club environment, flag it in your message and we'll prioritise it.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- FOOTER -->
+  <footer id="support" role="contentinfo">
+    <div class="foot-inner">
+      <a href="#hero" style="display:flex;align-items:center;gap:.6rem;text-decoration:none;" aria-label="Dugout home">
+        <div class="logo-box" aria-hidden="true">D</div>
+        <span class="logo-text">Dugout</span>
+      </a>
+      <nav aria-label="Footer links" style="display:flex;flex-wrap:wrap;gap:2rem;">
+        <a href="mailto:support@dugout.app">Contact Support</a>
+        <a href="/privacy">Privacy Policy</a>
+        <a href="/terms">Terms of Use</a>
+      </nav>
+      <p style="color:#303030;font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;">&copy; <span id="yr"></span> Dugout</p>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById('yr').textContent = new Date().getFullYear();
+
+    // Navbar
+    const nav = document.getElementById('nav');
+    window.addEventListener('scroll', () => nav.classList.toggle('on', scrollY > 50), { passive: true });
+
+    // Reveal
+    const obs = new IntersectionObserver(es => {
+      es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('vis'); obs.unobserve(e.target); } });
+    }, { threshold: .1, rootMargin: '0px 0px -30px 0px' });
+    document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+    // FAQ
+    document.querySelectorAll('.faq-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const open = btn.getAttribute('aria-expanded') === 'true';
+        document.querySelectorAll('.faq-btn').forEach(b => {
+          b.setAttribute('aria-expanded', 'false');
+          document.getElementById(b.getAttribute('aria-controls')).classList.remove('open');
+        });
+        if (!open) {
+          btn.setAttribute('aria-expanded', 'true');
+          document.getElementById(btn.getAttribute('aria-controls')).classList.add('open');
+        }
+      });
+    });
+
+    // Request form
+    function handleReq() {
+      const n = document.getElementById('rn').value.trim();
+      const e = document.getElementById('re').value.trim();
+      const c = document.getElementById('rc').value.trim();
+      const r = document.getElementById('rr').value;
+      if (!n || !e || !c || !r) {
+        const btn = document.querySelector('#rform button');
+        btn.style.animation = 'none'; btn.offsetHeight;
+        btn.style.animation = 'shake .35s ease';
+        return;
+      }
+      document.getElementById('rform').style.display = 'none';
+      document.getElementById('rsuccess').style.display = 'block';
+    }
+  </script>
+</body>
+</html>
